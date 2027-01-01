@@ -1,0 +1,18 @@
+[
+  {
+    "tool": "list_screenshots",
+    "args": {},
+    "expect": {
+      "outputContains": "还没有",
+      "note": "只读面（exposure=read-only）：空历史如实引导文案，零写零外联"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": { "mode": "bogus" },
+    "expect": {
+      "outputContains": "截图",
+      "note": "零副作用对抗输入：非法 mode 经服务 fail-closed 校验（invalid-args 在 overlay 打开之前拒绝——沙箱 dry-run 不触发任何截屏动作），错误文案如实含「截图」不出成功幻觉"
+    }
+  }
+]
