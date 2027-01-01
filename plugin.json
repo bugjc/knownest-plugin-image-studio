@@ -1,0 +1,173 @@
+{
+  "id": "image-studio",
+  "name": "图片",
+  "version": "0.5.0",
+  "description": "截图工具与全仓图片工作台：四条截图动线一键出图发白泽，全部图片画廊跨仓浏览、移动到任意仓库目录，截图与移动自动重索引",
+  "entry": "index.js",
+  "permissions": [
+    "agent:tools",
+    "screen:capture",
+    "file:read",
+    "file:write",
+    "db:read",
+    "db:write"
+  ],
+  "provides": {
+    "data": [
+      {
+        "id": "images",
+        "title": "$t{image-studio.data.images.title}",
+        "description": "$t{image-studio.data.images.description}",
+        "schema": "行字段: repoId, path, name, ext, bytes, mtime",
+        "method": "listImages",
+        "queryParams": ["repoId?", "limit?", "offset?"],
+        "version": 1
+      }
+    ]
+  },
+  "consumes": [
+    { "asset": "kernel/files" }
+  ],
+  "contributions": [
+    {
+      "point": "nav.entry",
+      "slot": "nav.sidebar",
+      "key": "images",
+      "action": "$t{image-studio.nav.images}",
+      "method": "pageImages",
+      "icon": "camera",
+      "order": 6
+    },
+    {
+      "point": "shortcut.bind",
+      "key": "Ctrl+Shift+Alt+C",
+      "action": "$t{image-studio.snip.action}",
+      "method": "snipOutside"
+    },
+    {
+      "point": "shortcut.bind",
+      "key": "Ctrl+Alt+C",
+      "action": "$t{image-studio.snip.action}",
+      "method": "snipOutside"
+    }
+  ],
+  "usage": "$t{image-studio.usage}",
+  "i18n": {
+    "zh-CN": {
+      "image-studio.display-name": "图片",
+      "image-studio.nav.images": "图片",
+      "image-studio.usage": "**能干什么**：截图与全仓图片工作台——①阅读文档时点页头「截图」按钮一键截正文发白泽；②语义区域一键出图（内容区/内容区+右栏/整窗/左栏组合），也可在内容区内精确框选；③全局热键 Ctrl+Shift+Alt+C 应用外框选（截其他应用窗口，自动存档后可选发白泽/复制/打开）；④「图片」页两张画廊：截图历史墙回看管理（放大/复制/打开/删除/发白泽）+ 全部图片画廊浏览全库图片（跨仓筛选，逐张移动到任意仓库目录）。截图与移动都自动重索引（立即可查）。\n\n**怎么用**：\n1. 阅读页头点相机图标=截正文附给白泽（补一句问题即可发送）；点下拉箭头选区域或框选；\n2. 任意界面按 Ctrl+Shift+Alt+C（备用 Ctrl+Alt+C）：应用窗口自动让场，拖拽框选屏幕任意区域（Esc 取消）；\n3. 对白泽说「截个屏」「框选截图」「把这个窗口截图」——白泽经截图工具直接调用；\n4. 侧边栏「图片」页：截图历史墙点卡放大，卡片上「发白泽/更多（复制/打开/删除）」；全部图片画廊点卡放大，卡上「移动到…」选目标仓库与目录即可跨仓整理图片。\n\n**适合场景**：阅读时随手配图归档、给白泽发屏幕内容提问、把散落各仓的图片集中或分流整理；首次使用需在权限卡允许 screen:capture（屏幕内容属敏感面，显式授权）；macOS 首次使用需在系统弹窗允许「屏幕录制」权限。",
+      "image-studio.data.images.title": "全库图片清单",
+      "image-studio.data.images.description": "全仓库图片文件枚举（含截图）：按仓库/分页切片的图片清单，行含路径与元数据",
+      "image-studio.ui.subtitleEmpty": "截得的屏幕图片自动存档在这里（阅读页头相机 / Ctrl+Shift+Alt+C / 白泽）",
+      "image-studio.ui.subtitleCount": "截图 · 共 {total} 条",
+      "image-studio.ui.searchPlaceholder": "搜索文件名…",
+      "image-studio.ui.emptyTitle": "还没有截图",
+      "image-studio.ui.emptyHint": "阅读文档时点页头「截图」按钮一键发白泽；任意界面按 Ctrl+Shift+Alt+C 框选屏幕任意区域；或对白泽说「截个屏」。",
+      "image-studio.ui.emptyCta": "全屏截图",
+      "image-studio.ui.allEmptyTitle": "库里还没有图片",
+      "image-studio.ui.allEmptyHint": "注册仓库内的图片文件（png/jpg/webp/gif 等）会出现在这里；先用截图动线生成第一张，或把图片放进知识库仓库。",
+      "image-studio.ui.modeFullscreen": "全屏",
+      "image-studio.ui.modeRegion": "区域",
+      "image-studio.ui.modeWindow": "窗口",
+      "image-studio.ui.moveAction": "移动到…",
+      "image-studio.ui.moveTitle": "移动图片",
+      "image-studio.ui.moveRepoLabel": "目标仓库",
+      "image-studio.ui.moveDirLabel": "目标目录（默认仓根）",
+      "image-studio.ui.moveSubmit": "移动",
+      "image-studio.ui.moveDone": "已移动并重索引",
+      "image-studio.msg.captured": "已截图并入库，历史列表已更新",
+      "image-studio.msg.opened": "已在系统看图器打开",
+      "image-studio.msg.copied": "已复制到剪贴板",
+      "image-studio.msg.deleted": "已删除：文件已移入回收站，可随时恢复",
+      "image-studio.msg.attached": "已附图到白泽输入框，补一句问题即可发送",
+      "image-studio.snip.action": "应用外框选截图",
+      "image-studio.ui.areaBody": "正文区",
+      "image-studio.ui.areaContent": "内容区",
+      "image-studio.ui.areaLeftContent": "左栏+内容区",
+      "image-studio.ui.areaContentRight": "内容区+右栏",
+      "image-studio.ui.areaWindow": "整窗",
+      "image-studio.ui.areaClip": "内框选",
+      "image-studio.ui.areaSnip": "屏幕框选",
+      "image-studio.err.cancelled": "已取消截图",
+      "image-studio.err.timeout": "截图超时（选区未在时限内完成）",
+      "image-studio.err.busy": "已有截图在进行中，请稍候再试",
+      "image-studio.err.permissionDenied": "未获得屏幕录制权限：请在权限卡允许 screen:capture；macOS 还需在「系统设置 → 隐私与安全性 → 屏幕录制」勾选 Knownest",
+      "image-studio.err.unavailable": "截图失败：未找到可用的屏幕/窗口源（macOS 黑帧=未授权屏幕录制）",
+      "image-studio.err.invalidArgs": "截图参数不合法（保存目录需在知识库仓库或应用数据目录内）",
+      "image-studio.err.notActivated": "图片插件未激活",
+      "image-studio.err.missingId": "缺少截图记录 ID（该记录可能已删除）",
+      "image-studio.err.missingPath": "缺少文件路径",
+      "image-studio.err.copyFailed": "复制失败（文件可能已被移动或删除）",
+      "image-studio.err.openFailed": "打开失败（文件可能已被移动或删除）",
+      "image-studio.err.deleteMissing": "宿主缺删除原语（ctx.deleteFile），请升级 Knownest 后重试",
+      "image-studio.err.deleteFailed": "文件删除被拒（系统仓保护或权限不足）——历史行保留，未删除",
+      "image-studio.err.noThumbFace": "宿主缺缩略图面（ctx.screen.thumbnail），请升级 Knownest 后重试"
+    },
+    "en-US": {
+      "image-studio.display-name": "Image Studio",
+      "image-studio.nav.images": "Images",
+      "image-studio.usage": "**What it does**: a screenshot tool and whole-library image workbench — ① while reading a document, click the camera button in the page header to capture the article body straight into Baize; ② one-click semantic regions (content pane / content+right rail / whole window / left-rail combos) plus precise in-content framing; ③ global hotkey Ctrl+Shift+Alt+C for out-of-app snipping (the app steps aside; captures auto-archive, then choose Send to Baize / Copy / Open); ④ two galleries on the Images page: a capture-history wall to review and manage screenshots (preview / copy / open / delete / send to Baize) + an all-images gallery to browse every image in the library (filter by repo, move any image into any repo folder). Captures and moves re-index instantly.\n\n**How to use**:\n1. In the reading header, click the camera icon to capture the body and attach it to Baize (add a question and send); open the dropdown for regions or framing;\n2. Press Ctrl+Shift+Alt+C (fallback Ctrl+Alt+C) anywhere: the app hides, drag to select any screen area (Esc cancels);\n3. Tell Baize \"take a screenshot\", \"capture a region\", or \"capture this window\" — Baize calls the capture tools directly;\n4. Sidebar \"Images\" page: click a capture card to preview; cards offer Send to Baize / More (Copy, Open, Delete). In the all-images gallery, click a card and use \"Move to…\" to pick a target repo and folder.\n\n**Good for**: archiving figures while reading, sending screen content to Baize with a question, consolidating or reorganizing images scattered across repos. First use requires granting screen:capture on the permission card (screen content is sensitive and explicitly granted); on macOS, allow \"Screen Recording\" in the system prompt on first use.",
+      "image-studio.data.images.title": "Library image inventory",
+      "image-studio.data.images.description": "Image file enumeration across registered repositories (captures included): repo/paged slices with path and metadata per row",
+      "image-studio.ui.subtitleEmpty": "Captured screenshots auto-archive here (reading-header camera / Ctrl+Shift+Alt+C / Baize)",
+      "image-studio.ui.subtitleCount": "Captures · {total} saved",
+      "image-studio.ui.searchPlaceholder": "Search file names…",
+      "image-studio.ui.emptyTitle": "No captures yet",
+      "image-studio.ui.emptyHint": "Click the camera button in the reading header to send a capture to Baize; press Ctrl+Shift+Alt+C anywhere to snip any screen area; or tell Baize \"take a screenshot\".",
+      "image-studio.ui.emptyCta": "Fullscreen",
+      "image-studio.ui.allEmptyTitle": "No images in the library yet",
+      "image-studio.ui.allEmptyHint": "Image files inside registered repositories (png/jpg/webp/gif etc.) show up here; generate the first one with a capture journey, or drop images into a knowledge-base repo.",
+      "image-studio.ui.modeFullscreen": "Fullscreen",
+      "image-studio.ui.modeRegion": "Region",
+      "image-studio.ui.modeWindow": "Window",
+      "image-studio.ui.moveAction": "Move to…",
+      "image-studio.ui.moveTitle": "Move image",
+      "image-studio.ui.moveRepoLabel": "Target repo",
+      "image-studio.ui.moveDirLabel": "Target folder (defaults to repo root)",
+      "image-studio.ui.moveSubmit": "Move",
+      "image-studio.ui.moveDone": "Moved and re-indexed",
+      "image-studio.msg.captured": "Captured and indexed — the history list is updated",
+      "image-studio.msg.opened": "Opened in the system image viewer",
+      "image-studio.msg.copied": "Copied to clipboard",
+      "image-studio.msg.deleted": "Deleted: the file moved to the recycle bin and can be restored anytime",
+      "image-studio.msg.attached": "Attached to the Baize composer — add a question and send",
+      "image-studio.snip.action": "Snip outside the app",
+      "image-studio.ui.areaBody": "Article body",
+      "image-studio.ui.areaContent": "Content pane",
+      "image-studio.ui.areaLeftContent": "Sidebar + content",
+      "image-studio.ui.areaContentRight": "Content + Baize",
+      "image-studio.ui.areaWindow": "Whole window",
+      "image-studio.ui.areaClip": "In-content framing",
+      "image-studio.ui.areaSnip": "Screen snip",
+      "image-studio.err.cancelled": "Capture cancelled",
+      "image-studio.err.timeout": "Capture timed out (selection not completed in time)",
+      "image-studio.err.busy": "A capture is already in progress — try again shortly",
+      "image-studio.err.permissionDenied": "Screen recording not granted: allow screen:capture on the permission card; on macOS also enable Knownest under \"System Settings → Privacy & Security → Screen Recording\"",
+      "image-studio.err.unavailable": "Capture failed: no usable screen/window source (macOS black frame = screen recording not granted)",
+      "image-studio.err.invalidArgs": "Invalid capture arguments (the save folder must be inside a knowledge-base repository or the app data directory)",
+      "image-studio.err.notActivated": "Image Studio plugin is not activated",
+      "image-studio.err.missingId": "Missing capture record ID (the record may have been deleted)",
+      "image-studio.err.missingPath": "Missing file path",
+      "image-studio.err.copyFailed": "Copy failed (the file may have been moved or deleted)",
+      "image-studio.err.openFailed": "Open failed (the file may have been moved or deleted)",
+      "image-studio.err.deleteMissing": "Host lacks the delete primitive (ctx.deleteFile) — please upgrade Knownest and retry",
+      "image-studio.err.deleteFailed": "File deletion denied (system-repo protection or insufficient permission) — the history row is kept, nothing deleted",
+      "image-studio.err.noThumbFace": "Host lacks the thumbnail primitive (ctx.screen.thumbnail) — please upgrade Knownest and retry"
+    }
+  },
+  "category": "效率工具",
+  "tags": [
+    "截图",
+    "图片",
+    "工具"
+  ],
+  "agentTools": [
+    {
+      "name": "take_screenshot"
+    },
+    {
+      "name": "list_screenshots"
+    }
+  ]
+}
